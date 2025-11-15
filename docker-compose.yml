@@ -1,0 +1,36 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: comp3123_mongo
+    restart: always
+    environment:
+      MONGO_INITDB_DATABASE: comp3123_assignment2
+    volumes:
+      - mongo_data:/data/db
+
+  backend:
+    build: ./backend
+    container_name: comp3123_backend
+    restart: always
+    environment:
+      MONGO_URI: mongodb://mongo:27017/comp3123_assignment2
+      JWT_SECRET: some_long_secret_here
+      PORT: 5000
+    depends_on:
+      - mongo
+    ports:
+      - "5000:5000"
+
+  frontend:
+    build: ./frontend
+    container_name: comp3123_frontend
+    restart: always
+    environment:
+      CHOKIDAR_USEPOLLING: "true"
+    depends_on:
+      - backend
+    ports:
+      - "3000:3000"
+
+volumes:
+  mongo_data:
